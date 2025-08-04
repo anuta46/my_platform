@@ -1,0 +1,57 @@
+<!-- borrow_system/templates/borrow_system/loan_history.html -->
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ประวัติการยืม-คืน | ระบบยืม-คืนสิ่งของ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white rounded-xl shadow-2xl p-8 sm:p-12 w-full max-w-4xl space-y-8">
+        <!-- Header Section -->
+        <header class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b-2 pb-4">
+            <h1 class="text-3xl font-bold text-gray-800">ประวัติการยืม-คืนทั้งหมด</h1>
+            <div class="flex items-center space-x-4">
+                <a href="{% url 'homepage' %}" class="text-blue-600 hover:text-blue-800 font-medium">กลับสู่หน้าหลัก</a>
+                <a href="{% url 'my_loans' %}" class="text-green-600 hover:text-green-800 font-medium">รายการยืมปัจจุบัน</a>
+                <a href="{% url 'logout' %}" class="text-red-600 hover:text-red-800 font-medium">ออกจากระบบ</a>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="space-y-6">
+            {% if loans %}
+                <ul class="space-y-4">
+                {% for loan in loans %}
+                    <li class="bg-gray-50 p-4 rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+                        <div>
+                            <strong class="text-lg text-gray-800">{{ loan.item.name }}</strong>
+                            <p class="text-sm text-gray-500">ยืมเมื่อ: {{ loan.loan_date|date:"d M Y" }}</p>
+                            {% if loan.return_date %}
+                                <p class="text-sm text-gray-500 text-green-600 font-semibold">คืนแล้วเมื่อ: {{ loan.return_date|date:"d M Y" }}</p>
+                            {% else %}
+                                <p class="text-sm text-gray-500">
+                                    กำหนดคืน: {{ loan.due_date|date:"d M Y" }}
+                                    {% if loan.is_overdue %}
+                                        <span class="text-red-500 font-semibold">(เกินกำหนดแล้ว)</span>
+                                    {% else %}
+                                        <span class="text-yellow-600 font-semibold">(ยังไม่ได้คืน)</span>
+                                    {% endif %}
+                                </p>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-center text-gray-500 italic py-8">คุณยังไม่มีประวัติการยืม-คืนสิ่งของใดๆ</p>
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>

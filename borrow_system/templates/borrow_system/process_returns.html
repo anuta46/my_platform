@@ -1,0 +1,75 @@
+<!-- borrow_system/templates/borrow_system/process_returns.html -->
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คำขอคืนที่รอดำเนินการ | ระบบยืม-คืนสิ่งของ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white rounded-xl shadow-2xl p-8 sm:p-12 w-full max-w-4xl space-y-8">
+        <!-- Header Section -->
+        <header class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b-2 pb-4">
+            <h1 class="text-3xl font-bold text-gray-800">แดชบอร์ดผู้ดูแล</h1>
+            <div class="flex items-center space-x-4">
+                <a href="{% url 'homepage' %}" class="text-gray-600 hover:text-gray-800 font-medium">กลับหน้าหลัก</a>
+                <a href="{% url 'dashboard' %}" class="text-purple-600 hover:text-purple-800 font-medium">ภาพรวม</a>
+                <a href="{% url 'pending_requests' %}" class="text-blue-600 hover:text-blue-800 font-medium">คำขอยืม</a>
+                <a href="{% url 'logout' %}" class="text-red-600 hover:text-red-800 font-medium">ออกจากระบบ</a>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="space-y-6">
+            <h2 class="text-2xl font-semibold text-gray-700">คำขอคืนที่รอดำเนินการ</h2>
+            {% if messages %}
+                <ul class="messages space-y-2">
+                    {% for message in messages %}
+                        <li {% if message.tags %} class="p-4 rounded-lg text-white font-medium {% if 'success' in message.tags %}bg-green-500{% elif 'warning' in message.tags %}bg-yellow-500{% else %}bg-red-500{% endif %}"{% endif %}>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            
+            {% if pending_returns %}
+                <ul class="space-y-4">
+                    {% for loan in pending_returns %}
+                        <li class="bg-gray-50 p-4 rounded-lg flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+                            <div class="flex items-center gap-4">
+                                {% if loan.item.image %}
+                                    <img src="{{ loan.item.image.url }}" alt="{{ loan.item.name }}" class="w-16 h-16 object-cover rounded-md">
+                                {% else %}
+                                    <div class="w-16 h-16 bg-gray-200 flex items-center justify-center rounded-md">
+                                        <span class="text-gray-500 text-sm">ไม่มีรูปภาพ</span>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <strong class="text-lg text-gray-800">{{ loan.item.name }}</strong>
+                                    <p class="text-sm text-gray-500">คืนโดย: <span class="font-medium text-gray-700">{{ loan.borrower.username }}</span></p>
+                                    <p class="text-xs text-gray-400">ยืมเมื่อ: {{ loan.loan_date|date:"d M Y H:i" }}</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <form method="post" action="{% url 'process_returns' %}" class="inline-block">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="loan_id" value="{{ loan.id }}">
+                                    <input type="hidden" name="action" value="approve_return">
+                                    <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded-full font-semibold hover:bg-green-700 transition duration-300 shadow-md w-full sm:w-auto">
+                                        ยืนยันรับคืน
+                                    </button>
+                                </form>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-center text-gray-500 italic py-8">ไม่มีคำขอคืนที่รอดำเนินการ</p>
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>

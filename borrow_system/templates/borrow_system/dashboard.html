@@ -1,0 +1,75 @@
+<!-- borrow_system/templates/borrow_system/dashboard.html -->
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แดชบอร์ด | ระบบยืม-คืนสิ่งของ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white rounded-xl shadow-2xl p-8 sm:p-12 w-full max-w-4xl space-y-8">
+        <!-- Header Section -->
+        <header class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b-2 pb-4">
+            <h1 class="text-3xl font-bold text-gray-800">แดชบอร์ดผู้ดูแล</h1>
+            <div class="flex items-center space-x-4">
+                <a href="{% url 'homepage' %}" class="text-blue-600 hover:text-blue-800 font-medium">กลับสู่หน้าหลัก</a>
+                <a href="{% url 'logout' %}" class="text-red-600 hover:text-red-800 font-medium">ออกจากระบบ</a>
+            </div>
+        </header>
+
+        <!-- Stats Section -->
+        <main class="space-y-6">
+            <h2 class="text-2xl font-semibold text-gray-700">สถิติขององค์กร {{ user.organization.name }}</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-blue-100 p-6 rounded-xl shadow-md text-center">
+                    <p class="text-4xl font-bold text-blue-800">{{ total_items }}</p>
+                    <p class="text-blue-600 font-medium mt-2">สิ่งของทั้งหมด</p>
+                </div>
+                <div class="bg-green-100 p-6 rounded-xl shadow-md text-center">
+                    <p class="text-4xl font-bold text-green-800">{{ available_items }}</p>
+                    <p class="text-green-600 font-medium mt-2">สิ่งของที่ว่าง</p>
+                </div>
+                <div class="bg-purple-100 p-6 rounded-xl shadow-md text-center">
+                    <p class="text-4xl font-bold text-purple-800">{{ total_loans }}</p>
+                    <p class="text-purple-600 font-medium mt-2">รายการยืมทั้งหมด</p>
+                </div>
+                <div class="bg-red-100 p-6 rounded-xl shadow-md text-center">
+                    <p class="text-4xl font-bold text-red-800">{{ overdue_loans }}</p>
+                    <p class="text-red-600 font-medium mt-2">รายการที่เกินกำหนด</p>
+                </div>
+            </div>
+
+            <!-- Current Loans Section -->
+            <div class="mt-8">
+                <h3 class="text-xl font-bold text-gray-700 mb-4">รายการยืมที่ยังไม่คืน</h3>
+                {% if current_loans %}
+                    <ul class="space-y-4">
+                    {% for loan in current_loans %}
+                        <li class="bg-gray-50 p-4 rounded-lg flex items-center justify-between shadow-sm">
+                            <div>
+                                <strong class="text-lg text-gray-800">{{ loan.item.name }}</strong>
+                                <p class="text-sm text-gray-500">ยืมโดย: {{ loan.borrower.username }}</p>
+                                <p class="text-sm text-gray-500">ยืมเมื่อ: {{ loan.loan_date|date:"d M Y" }}</p>
+                                <p class="text-sm text-gray-500">
+                                    กำหนดคืน: {{ loan.due_date|date:"d M Y" }}
+                                    {% if loan.is_overdue %}
+                                        <span class="text-red-500 font-semibold">(เกินกำหนดแล้ว)</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-center text-gray-500 italic py-8">ไม่มีสิ่งของที่กำลังถูกยืมอยู่</p>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+</body>
+</html>

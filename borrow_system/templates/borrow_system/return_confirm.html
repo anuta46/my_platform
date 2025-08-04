@@ -1,0 +1,18 @@
+<!-- borrow_system/templates/borrow_system/return_confirm.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirm Return</title>
+</head>
+<body>
+    <h2>Confirm Returning {{ loan.item.name }}</h2>
+    <p>Are you sure you want to return this item?</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit">Confirm Return</button>
+      <a href="{% url 'my_loans' %}">Cancel</a>
+    </form>
+</body>
+</html>

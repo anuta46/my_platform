@@ -1,0 +1,30 @@
+<nav class="bg-gray-900 shadow-lg p-4 w-full fixed top-0 left-0 z-50"> {# เปลี่ยน bg-white เป็น bg-gray-900 และเพิ่ม shadow-lg #}
+    <div class="container mx-auto flex justify-between items-center">
+        <a href="{% url 'homepage' %}" class="text-2xl font-bold text-white hover:text-blue-400 transition-colors duration-300"> {# เปลี่ยน text-gray-800 เป็น text-white และ hover:text-blue-400 #}
+            ระบบยืม-คืนสิ่งของ
+        </a>
+        <div class="space-x-4 flex items-center">
+            {% if user.is_authenticated %}
+                {% if user.is_staff %}
+                    <a href="{% url 'homepage' %}" class="text-gray-300 hover:text-blue-400 transition-colors duration-300">หน้าหลัก</a> {# เปลี่ยน text-gray-600 เป็น text-gray-300 #}
+                    <a href="{% url 'admin_dashboard' %}" class="text-gray-300 hover:text-blue-400 transition-colors duration-300">แดชบอร์ดผู้ดูแล</a> {# เปลี่ยน text-gray-600 เป็น text-gray-300 #}
+                {% else %}
+                    <a href="{% url 'homepage' %}" class="text-gray-300 hover:text-blue-400 transition-colors duration-300">หน้าหลัก</a> {# เปลี่ยน text-gray-600 เป็น text-gray-300 #}
+                    <a href="{% url 'my_loans' %}" class="text-gray-300 hover:text-blue-400 transition-colors duration-300">ประวัติการยืมของฉัน</a> {# เปลี่ยน text-gray-600 เป็น text-gray-300 #}
+                {% endif %}
+                
+                <form action="{% url 'logout' %}" method="post" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-md transition-colors duration-300"> {# ปรับสีแดงให้เข้มขึ้นเล็กน้อย #}
+                        ออกจากระบบ ({{ user.username }})
+                    </button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="text-gray-300 hover:text-blue-400 transition-colors duration-300">เข้าสู่ระบบ</a> {# เปลี่ยน text-gray-600 เป็น text-gray-300 #}
+                <a href="{% url 'register' %}" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition-colors duration-300">
+                    สมัครสมาชิก
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
